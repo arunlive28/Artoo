@@ -1,0 +1,15 @@
+[package]
+name = "artoo_ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "flutter_rust_bridge v2 facade exposing artoo_core to the Artoo Flutter desktop app."
+
+[lib]
+name = "artoo_ffi"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+artoo_core = { path = "../artoo_core" }
+flutter_rust_bridge = "=2.13.0"
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }

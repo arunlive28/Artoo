@@ -1,0 +1,27 @@
+# Rust build artifacts
+rust/target/
+
+# Flutter / Dart build & IDE artifacts
+flutter/build/
+flutter/.dart_tool/
+flutter/.idea/
+flutter/.flutter-plugins
+flutter/.flutter-plugins-dependencies
+flutter/linux/flutter/ephemeral/
+flutter/*.iml
+
+# Packaged binaries & local user data (publish installers via GitHub Releases)
+dist/
+*.AppImage
+*.deb
+*.db
+*.db-shm
+*.db-wal
+artoo_data/
+voices/
+
+# OS / editor clutter
+.DS_Store
+*.log
+*.swp
+*~
