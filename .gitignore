@@ -8,12 +8,18 @@ flutter/.idea/
 flutter/.flutter-plugins
 flutter/.flutter-plugins-dependencies
 flutter/linux/flutter/ephemeral/
+flutter/android/.gradle/
+flutter/android/.kotlin/
+flutter/android/local.properties
+flutter/android/app/src/main/jniLibs/
+flutter/android/*.iml
 flutter/*.iml
 
 # Packaged binaries & local user data (publish installers via GitHub Releases)
 dist/
 *.AppImage
 *.deb
+*.apk
 *.db
 *.db-shm
 *.db-wal

@@ -136,6 +136,12 @@ impl TranscriptStore {
     /// `$APPIMAGE` when running as an AppImage) if present or writable, falling
     /// back to the OS app data directory (`~/.local/share/artoo`).
     pub fn portable_data_dir() -> PathBuf {
+        if let Some(explicit) = std::env::var_os("ARTOO_DATA_DIR") {
+            let p = PathBuf::from(explicit);
+            if !p.as_os_str().is_empty() {
+                return p;
+            }
+        }
         let exe_dir = std::env::var_os("APPIMAGE")
             .map(PathBuf::from)
             .and_then(|p| p.parent().map(Path::to_path_buf))
@@ -1600,6 +1606,7 @@ pub fn rough_token_estimate(text: &str) -> i64 {
 
 /// Stores an API key in the OS keyring (`Secret Service` on Linux via pure-Rust D-Bus).
 /// Returns `true` if saved to keyring, `false` if unavailable (caller may fall back).
+#[cfg(target_os = "linux")]
 pub fn keyring_set_api_key(profile_id: &str, api_key: &str) -> bool {
     let account = format!("provider:{profile_id}");
     let Ok(entry) = keyring::Entry::new("artoo", &account) else {
@@ -1612,7 +1619,13 @@ pub fn keyring_set_api_key(profile_id: &str, api_key: &str) -> bool {
     entry.set_password(api_key.trim()).is_ok()
 }
 
+#[cfg(not(target_os = "linux"))]
+pub fn keyring_set_api_key(_profile_id: &str, _api_key: &str) -> bool {
+    false
+}
+
 /// Reads an API key from the OS keyring if available.
+#[cfg(target_os = "linux")]
 pub fn keyring_get_api_key(profile_id: &str) -> Option<String> {
     let account = format!("provider:{profile_id}");
     let entry = keyring::Entry::new("artoo", &account).ok()?;
@@ -1622,10 +1635,19 @@ pub fn keyring_get_api_key(profile_id: &str) -> Option<String> {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
+pub fn keyring_get_api_key(_profile_id: &str) -> Option<String> {
+    None
+}
+
 /// Removes an API key from the OS keyring if present.
+#[cfg(target_os = "linux")]
 pub fn keyring_delete_api_key(profile_id: &str) {
     let account = format!("provider:{profile_id}");
     if let Ok(entry) = keyring::Entry::new("artoo", &account) {
         let _ = entry.delete_credential();
     }
 }
+
+#[cfg(not(target_os = "linux"))]
+pub fn keyring_delete_api_key(_profile_id: &str) {}

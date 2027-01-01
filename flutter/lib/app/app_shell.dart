@@ -2058,7 +2058,11 @@ class _AppShellState extends State<AppShell> {
       if (w > 0 && w < 1100) {
         _showLeftSidebar = false;
       }
+      if (w > 0 && w < 900) {
+        _showRightInspector = false;
+      }
     }
+    final isNarrow = MediaQuery.sizeOf(context).width < 900;
 
     return CallbackShortcuts(
       bindings: {
@@ -2105,11 +2109,18 @@ class _AppShellState extends State<AppShell> {
                       ttsAutoSpeak: _tts.autoSpeak,
                       onOpenTts: _openTtsDialog,
                       onStopTts: () => _tts.stop(),
-                      onToggleLeft: () =>
-                          setState(() => _showLeftSidebar = !_showLeftSidebar),
-                      onToggleRight: () => setState(
-                        () => _showRightInspector = !_showRightInspector,
-                      ),
+                      onToggleLeft: () => setState(() {
+                        _showLeftSidebar = !_showLeftSidebar;
+                        if (isNarrow && _showLeftSidebar) {
+                          _showRightInspector = false;
+                        }
+                      }),
+                      onToggleRight: () => setState(() {
+                        _showRightInspector = !_showRightInspector;
+                        if (isNarrow && _showRightInspector) {
+                          _showLeftSidebar = false;
+                        }
+                      }),
                     ),
                     const SizedBox(height: 12),
                     Expanded(
@@ -3869,10 +3880,12 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return StyledSurface(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        children: [
+    final isNarrow = MediaQuery.sizeOf(context).width < 900;
+    final gap = isNarrow
+        ? const SizedBox(width: 8)
+        : const Spacer();
+    final row = Row(
+      children: [
           IconButton(
             tooltip: 'Toggle sessions sidebar',
             onPressed: onToggleLeft,
@@ -3902,7 +3915,7 @@ class _TopBar extends StatelessWidget {
               color: p.onSurface,
             ),
           ),
-          const Spacer(),
+          gap,
           SegmentedButton<ApiAgentMode>(
             segments: const [
               ButtonSegment(value: ApiAgentMode.chat, label: Text('Chat')),
@@ -3912,7 +3925,7 @@ class _TopBar extends StatelessWidget {
             selected: {mode},
             onSelectionChanged: (s) => onModeChanged(s.first),
           ),
-          const Spacer(),
+          gap,
           if (profiles.length > 1)
             PopupMenuButton<String>(
               tooltip: 'Switch provider profile',
@@ -4058,7 +4071,15 @@ class _TopBar extends StatelessWidget {
             icon: const Icon(Icons.view_sidebar_outlined),
           ),
         ],
-      ),
+      );
+    return StyledSurface(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: isNarrow
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: row,
+            )
+          : row,
     );
   }
 }

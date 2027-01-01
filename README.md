@@ -15,8 +15,8 @@ Part of the free apps collection on **[hanudash.in](https://hanudash.in)**.
 
 ## Getting Started
 
-### Option 1: Prebuilt Linux Release
-Download the latest `.deb` or `.AppImage` from the [GitHub Releases](https://github.com/arunlive28/Artoo/releases) page.
+### Option 1: Prebuilt Releases (Linux & Android)
+Download the latest Linux `.deb` / `.AppImage` or Android `.apk` (`arm64-v8a`) from the [GitHub Releases](https://github.com/arunlive28/Artoo/releases) page.
 
 ### Option 2: First-Time Free Model Setup (OpenRouter)
 On first launch, Artoo defaults to **`openrouter/free`**. To chat with it:
@@ -50,6 +50,18 @@ To build release `.deb` and `.AppImage` installers into `dist/`:
 
 ```bash
 ./scripts/package_linux.sh
+```
+
+### Option 4: Build Android APK (`arm64-v8a`)
+
+Requires **Android SDK/NDK**, **Rust** (`aarch64-linux-android` target), **`cargo-ndk`**, and **Flutter**:
+
+```bash
+cd rust
+cargo ndk -t arm64-v8a -o ../flutter/android/app/src/main/jniLibs build -p artoo_ffi --release
+
+cd ../flutter
+flutter build apk --release --target-platform android-arm64
 ```
 
 ## Voice Setup (Optional)
